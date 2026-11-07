@@ -318,7 +318,7 @@ us_avg_co2 <- EIA_SEP_REPORT |>
 us_avg_co2
 ```
 
-**[The generation-weighted U.S. average is approximately `r round(us_avg_co2)` pounds of CO2 per megawatt-hour of electricity. This calculation accounts for how much electricity each state generates, so states producing more electricity contribute more to the national average.]**
+The generation-weighted U.S. average is approximately `r round(us_avg_co2)` pounds of CO2 per megawatt-hour of electricity. This calculation accounts for how much electricity each state generates, so states producing more electricity contribute more to the national average.
 
 ```{r}
 #| label: eda-rare-sources
@@ -348,7 +348,7 @@ ny_tx_ratio <- tx_co2 / ny_co2
 ny_tx_ratio
 ```
 
-**[Texas emits approximately `r round(ny_tx_ratio, 1)` times as much CO2 per megawatt-hour of electricity as New York. This means that using the same amount of electricity results in lower estimated emissions in New York.]**
+Texas emits approximately `r round(ny_tx_ratio, 1)` times as much CO2 per megawatt-hour of electricity as New York. This means that using the same amount of electricity results in lower estimated emissions in New York.
 
 ### NTD Energy Data
 
@@ -433,7 +433,7 @@ mta_trip_length <- NTD_SERVICE |>
 mta_trip_length
 ```
 
-**[The average trip on MTA New York City Transit is approximately `r round(mta_trip_length, 1)` miles, calculated by dividing total passenger miles by total unlinked passenger trips. Each boarding counts as a separate trip, including boardings made when transferring.]**
+The average trip on MTA New York City Transit is approximately `r round(mta_trip_length, 1)` miles, calculated by dividing total passenger miles by total unlinked passenger trips. Each boarding counts as a separate trip, including boardings made when transferring.
 
 ```{r}
 #| label: eda-nyc-longest
@@ -450,7 +450,7 @@ nyc_longest <- NTD_SERVICE |>
 nyc_longest
 ```
 
-**[Among services reported by agencies located in the New York City locations included in this analysis, `r nyc_longest$AGENCY` has the longest average trip on its `r nyc_longest$mode` service. Its average trip length is approximately `r round(nyc_longest$avg_trip, 1)` miles per boarding.]**
+Among services reported by agencies located in the New York City locations included in this analysis, `r nyc_longest$AGENCY` has the longest average trip on its `r nyc_longest$mode` service. Its average trip length is approximately `r round(nyc_longest$avg_trip, 1)` miles per boarding.
 
 ```{r}
 #| label: eda-fewest-miles
@@ -475,7 +475,7 @@ missing_states <- state.name[!(state.abb %in% NTD_SERVICE$state)]
 missing_states
 ```
 
-**[`r if (length(missing_states) == 0) "All 50 states are represented in the NTD service dataset." else paste0("The following states are missing from the NTD service dataset: ", paste(missing_states, collapse = ", "), ".")` This identifies which states have records in the downloaded data, rather than whether transit operates in each state.]**
+`r if (length(missing_states) == 0) "All 50 states are represented in the NTD service dataset." else paste0("The following states are missing from the NTD service dataset: ", paste(missing_states, collapse = ", "), ".")` This identifies which states have records in the downloaded data, rather than whether transit operates in each state.
 
 ## Task 5: Calculating Emissions
 
@@ -680,11 +680,11 @@ worst |>
 
 # Press Release
 
-**[The Green Transit Alliance announces its awards recognizing transit agencies with the lowest estimated carbon emissions per passenger mile and the greatest estimated emissions avoided compared with driving. The analysis combines 2025 National Transit Database service and energy records with state electricity profiles from the U.S. Energy Information Administration. To compare agencies operating at similar scales, the awards divide them into three groups based on annual passenger boardings: small agencies with 100,000 to fewer than 1 million, medium agencies with 1 million to fewer than 20 million, and large agencies with at least 20 million.]**
+The Green Transit Alliance announces its awards recognizing transit agencies with the lowest estimated carbon emissions per passenger mile and the greatest estimated emissions avoided compared with driving. The analysis combines 2025 National Transit Database service and energy records with state electricity profiles from the U.S. Energy Information Administration. To compare agencies operating at similar scales, the awards divide them into three groups based on annual passenger boardings: small agencies with 100,000 to fewer than 1 million, medium agencies with 1 million to fewer than 20 million, and large agencies with at least 20 million.
 
 ## Greenest Transit Agency
 
-**[The Greenest Transit Agency award recognizes the lowest estimated pounds of CO2 emitted per passenger mile in each size group. Dividing emissions by passenger miles accounts for both ridership and the distance passengers travel. In the small category, `r paste(greenest$AGENCY[greenest$size == "Small"], collapse = "; ")` recorded `r paste(round(greenest$lbs_per_mile[greenest$size == "Small"], 3), collapse = "; ")` pounds of CO2 per passenger mile, compared with a group median of `r round(unique(greenest$median_lbs_per_mile[greenest$size == "Small"]), 3)`. In the medium category, `r paste(greenest$AGENCY[greenest$size == "Medium"], collapse = "; ")` recorded `r paste(round(greenest$lbs_per_mile[greenest$size == "Medium"], 3), collapse = "; ")`, compared with a median of `r round(unique(greenest$median_lbs_per_mile[greenest$size == "Medium"]), 3)`. In the large category, `r paste(greenest$AGENCY[greenest$size == "Large"], collapse = "; ")` recorded `r paste(round(greenest$lbs_per_mile[greenest$size == "Large"], 3), collapse = "; ")`, compared with a median of `r round(unique(greenest$median_lbs_per_mile[greenest$size == "Large"]), 3)`. These agencies set the lowest estimated emissions rates within their respective size groups.]**
+The Greenest Transit Agency award recognizes the lowest estimated pounds of CO2 emitted per passenger mile in each size group. Dividing emissions by passenger miles accounts for both ridership and the distance passengers travel. In the small category, `r paste(greenest$AGENCY[greenest$size == "Small"], collapse = "; ")` recorded `r paste(round(greenest$lbs_per_mile[greenest$size == "Small"], 3), collapse = "; ")` pounds of CO2 per passenger mile, compared with a group median of `r round(unique(greenest$median_lbs_per_mile[greenest$size == "Small"]), 3)`. In the medium category, `r paste(greenest$AGENCY[greenest$size == "Medium"], collapse = "; ")` recorded `r paste(round(greenest$lbs_per_mile[greenest$size == "Medium"], 3), collapse = "; ")`, compared with a median of `r round(unique(greenest$median_lbs_per_mile[greenest$size == "Medium"]), 3)`. In the large category, `r paste(greenest$AGENCY[greenest$size == "Large"], collapse = "; ")` recorded `r paste(round(greenest$lbs_per_mile[greenest$size == "Large"], 3), collapse = "; ")`, compared with a median of `r round(unique(greenest$median_lbs_per_mile[greenest$size == "Large"]), 3)`. These agencies set the lowest estimated emissions rates within their respective size groups.
 
 ```{r}
 #| label: fig-greenest
@@ -714,7 +714,7 @@ ggplot(plot_data, aes(x = lbs_per_mile, y = reorder(AGENCY, -lbs_per_mile))) +
 
 ## Most Emissions Avoided
 
-**[The Most Emissions Avoided award measures the difference between an agency's estimated CO2 emissions and the emissions from driving the same number of passenger miles in gasoline vehicles getting 49 miles per gallon. This comparison assumes one passenger per vehicle and 19.36 pounds of CO2 per gallon of gasoline. In the small category, `r paste(avoided$AGENCY[avoided$size == "Small"], collapse = "; ")` ranked highest, with estimated avoided emissions of `r paste(scales::comma(round(avoided$avoided_tonnes[avoided$size == "Small"])), collapse = "; ")` metric tons, compared with a group median of `r scales::comma(round(unique(avoided$median_avoided_tonnes[avoided$size == "Small"])))`. In the medium category, `r paste(avoided$AGENCY[avoided$size == "Medium"], collapse = "; ")` ranked highest at `r paste(scales::comma(round(avoided$avoided_tonnes[avoided$size == "Medium"])), collapse = "; ")` metric tons, compared with a median of `r scales::comma(round(unique(avoided$median_avoided_tonnes[avoided$size == "Medium"])))`. In the large category, `r paste(avoided$AGENCY[avoided$size == "Large"], collapse = "; ")` ranked highest at `r paste(scales::comma(round(avoided$avoided_tonnes[avoided$size == "Large"])), collapse = "; ")` metric tons, compared with a median of `r scales::comma(round(unique(avoided$median_avoided_tonnes[avoided$size == "Large"])))`. Positive values represent estimated emissions savings, while negative values mean estimated transit emissions exceed this driving benchmark. The results describe a hypothetical comparison rather than observed changes in how passengers travel.]**
+The Most Emissions Avoided award measures the difference between an agency's estimated CO2 emissions and the emissions from driving the same number of passenger miles in gasoline vehicles getting 49 miles per gallon. This comparison assumes one passenger per vehicle and 19.36 pounds of CO2 per gallon of gasoline. In the small category, `r paste(avoided$AGENCY[avoided$size == "Small"], collapse = "; ")` ranked highest, with estimated avoided emissions of `r paste(scales::comma(round(avoided$avoided_tonnes[avoided$size == "Small"])), collapse = "; ")` metric tons, compared with a group median of `r scales::comma(round(unique(avoided$median_avoided_tonnes[avoided$size == "Small"])))`. In the medium category, `r paste(avoided$AGENCY[avoided$size == "Medium"], collapse = "; ")` ranked highest at `r paste(scales::comma(round(avoided$avoided_tonnes[avoided$size == "Medium"])), collapse = "; ")` metric tons, compared with a median of `r scales::comma(round(unique(avoided$median_avoided_tonnes[avoided$size == "Medium"])))`. In the large category, `r paste(avoided$AGENCY[avoided$size == "Large"], collapse = "; ")` ranked highest at `r paste(scales::comma(round(avoided$avoided_tonnes[avoided$size == "Large"])), collapse = "; ")` metric tons, compared with a median of `r scales::comma(round(unique(avoided$median_avoided_tonnes[avoided$size == "Large"])))`. Positive values represent estimated emissions savings, while negative values mean estimated transit emissions exceed this driving benchmark. The results describe a hypothetical comparison rather than observed changes in how passengers travel.
 
 ```{r}
 #| label: fig-avoided
@@ -734,7 +734,7 @@ AGENCY_EMISSIONS |>
 
 
 
-**[The awards show why transit's carbon footprint should be evaluated in more than one way. Emissions per passenger mile measure how efficiently an agency moves its riders, while total emissions avoided reflect its estimated impact compared with driving. Comparing agencies within size groups helps put those results in context. The estimates depend on reported fuel use, state electricity emissions rates, and the assumptions used for the driving comparison. They also exclude emissions from manufacturing vehicles and building infrastructure. With those limits in mind, the results provide a useful starting point for recognizing efficient transit service and identifying opportunities to reduce emissions.]**
+The awards show why transit's carbon footprint should be evaluated in more than one way. Emissions per passenger mile measure how efficiently an agency moves its riders, while total emissions avoided reflect its estimated impact compared with driving. Comparing agencies within size groups helps put those results in context. The estimates depend on reported fuel use, state electricity emissions rates, and the assumptions used for the driving comparison. They also exclude emissions from manufacturing vehicles and building infrastructure. With those limits in mind, the results provide a useful starting point for recognizing efficient transit service and identifying opportunities to reduce emissions.
 
 ## Extra Credit: How the Data Tables Connect
 
