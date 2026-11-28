@@ -1,5 +1,603 @@
 ---
-title: "Mini-Project Placeholder"
+title: "Mini-Project #03: Where My People At?"
+author: "Sean Bosch"
+format:
+  html:
+    code-fold: false
+    toc: true
+execute:
+  warning: false
+  message: false
 ---
 
-This is a placeholder for STA9750 Mini-Project 3. Check back soon for more!
+<!--
+
+
+
+## Introduction
+
+For this project, I looked at where people who report Irish ancestry live in New York City and across the United States. I used American Community Survey estimates to compare NYC neighborhoods and U.S. metro areas. I also used NYC’s PLUTO data to look at how housing, office space, and population density vary across the city.
+
+## Setup
+
+```{r}
+#| label: packages
+# install any missing packages the first time
+needed <- c("tidyverse", "tidycensus", "sf", "httr2", "scales", "knitr", "tigris", "lwgeom")
+for (p in needed) {
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+}
+
+library(tidyverse)
+library(tidycensus)
+library(sf)
+library(httr2)
+library(scales)
+library(knitr)
+
+options(tigris_use_cache = TRUE)
+
+if (!dir.exists("data/mp03")) dir.create("data/mp03", recursive = TRUE)
+```
+
+### Choosing my group
+
+Change these two lines to switch groups. Codes come from the ancestry tables
+(B04006 = European/Caribbean/African, B02018 = Asian, B03001 = Latino).
+Check the code on <https://api.census.gov/data/2021/acs/acs1/groups/B04006.html> (or B02018 / B03001).
+
+```{r}
+#| label: group-choice
+GROUP_NAME <- "Irish"        # name used in labels
+GROUP_VAR  <- "B04006_049"   # ACS variable code for that group
+
+ANCESTRY_TABLE <- str_extract(GROUP_VAR, "^[A-Z0-9]+")  # e.g. "B04006"
+
+ACS1_YEAR <- 2024   # change to 2025 if the 2025 ACS-1 is available
+ACS5_YEAR <- 2024   # 2020-2024 five-year estimates
+
+acs_vars <- c(total_pop = "B01003_001", group_pop = GROUP_VAR)
+
+NYC_COUNTIES <- c("New York", "Kings", "Queens", "Bronx", "Richmond")
+```
+
+### A small caching helper
+
+Every download follows the same pattern: if the file already exists, read it;
+if not, download it, save it, then read it.
+
+```{r}
+#| label: cache-helper
+cache_csv <- function(path, download_fun) {
+  if (!file.exists(path)) {
+    df <- download_fun()
+    write_csv(df, path)
+  }
+  read_csv(path, show_col_types = FALSE)
+}
+
+cache_sf <- function(path, download_fun) {
+  if (!file.exists(path)) {
+    df <- download_fun()
+    write_sf(df, path)
+  }
+  read_sf(path)
+}
+```
+
+<!-- Task 0: run tidycensus::census_api_key("YOUR_KEY", install = TRUE) ONCE in the Console. Never put the key in this file. -->
+
+## Data Acquisition
+
+### Task 1: Metro area (CBSA) populations
+
+```{r}
+#| label: task1-cbsa
+cbsa_file <- paste0("data/mp03/cbsa_", GROUP_VAR, "_", ACS1_YEAR, ".gpkg")
+
+cbsa <- cache_sf(cbsa_file, function() {
+  get_acs(
+    geography = "cbsa",
+    variables = acs_vars,
+    year = ACS1_YEAR,
+    survey = "acs1",
+    geometry = TRUE,
+    output = "wide"
+  )
+})
+
+# keep simple column names
+cbsa <- cbsa |>
+  select(GEOID, NAME, total_pop = total_popE, group_pop = group_popE) |>
+  mutate(group_share = group_pop / total_pop)
+
+# If this is mostly NA, switch survey to "acs5" above
+sum(is.na(cbsa$group_pop))
+```
+
+### Task 2: NYC census tract populations
+
+```{r}
+#| label: task2-tracts
+tract_file <- paste0("data/mp03/nyc_tracts_", GROUP_VAR, "_", ACS5_YEAR, ".gpkg")
+
+nyc_tracts <- cache_sf(tract_file, function() {
+  get_acs(
+    geography = "tract",
+    state = "NY",
+    county = NYC_COUNTIES,
+    variables = acs_vars,
+    year = ACS5_YEAR,
+    survey = "acs5",
+    geometry = TRUE,
+    output = "wide"
+  )
+})
+
+nyc_tracts <- nyc_tracts |>
+  select(GEOID, NAME, total_pop = total_popE, group_pop = group_popE)
+
+nrow(nyc_tracts)  # should be a little over 2,300
+```
+
+### Task 3: NYC Neighborhood Tabulation Areas
+
+If the download fails, go to the NYC Planning NTA page, right-click the first
+"Download Files" button under 2020 NTAs, copy the link and paste it into `nta_url`.
+
+```{r}
+#| label: task3-nta
+load_nyc_nta <- function(
+nta_url = "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/neighborhood-tabulation-areas/nynta2020_26d.zip") {
+  dir_path <- "data/mp03"
+  if (!dir.exists(dir_path)) dir.create(dir_path, recursive = TRUE)
+
+  zip_file <- file.path(dir_path, "nynta2020.zip")
+  unzip_dir <- file.path(dir_path, "nynta2020")
+
+  if (!file.exists(zip_file)) {
+    download.file(nta_url, destfile = zip_file, mode = "wb")
+  }
+
+  if (!dir.exists(unzip_dir)) {
+    unzip(zip_file, exdir = unzip_dir)
+  }
+
+  shp_file <- list.files(unzip_dir, pattern = "\\.shp$",
+                         recursive = TRUE, full.names = TRUE)[1]
+
+  read_sf(shp_file) |>
+    select(NTA2020, NTAName, BoroName, NTAType)
+}
+
+nyc_nta <- load_nyc_nta()
+nrow(nyc_nta)  # should be 262
+```
+
+### Task 4: Assign tracts to NTAs
+
+```{r}
+#| label: task4-join
+# put tracts in the same coordinate system as the NTAs
+nyc_tracts <- st_transform(nyc_tracts, st_crs(nyc_nta))
+
+# each tract goes to the NTA it overlaps the most
+tract_nta <- st_join(nyc_tracts, nyc_nta, join = st_intersects, largest = TRUE)
+
+# lookup table: tract -> NTA
+tract_to_nta <- tract_nta |>
+  st_drop_geometry() |>
+  select(GEOID, NTA2020, NTAName, BoroName)
+
+# add up tract populations to NTAs
+nta_pop <- tract_nta |>
+  st_drop_geometry() |>
+  group_by(NTA2020) |>
+  summarize(total_pop = sum(total_pop, na.rm = TRUE),
+            group_pop = sum(group_pop, na.rm = TRUE))
+
+nyc_nta_pop <- nyc_nta |>
+  left_join(nta_pop, by = "NTA2020") |>
+  mutate(
+    area_sqmi = as.numeric(st_area(geometry)) / 27878400,  # sq ft -> sq mi
+    pop_density = total_pop / area_sqmi,
+    group_share = group_pop / total_pop
+  )
+
+# quick check: totals should match
+sum(nyc_tracts$total_pop, na.rm = TRUE)
+sum(nyc_nta_pop$total_pop, na.rm = TRUE)
+```
+
+### Task 5: Download PLUTO in pages
+
+```{r}
+#| label: task5-pluto
+get_pluto <- function(page_size = 50000) {
+  pluto_file <- "data/mp03/pluto.csv"
+
+  if (!file.exists(pluto_file)) {
+    pages <- list()
+    offset <- 0
+    repeat {
+      message("Downloading rows starting at ", offset)
+      resp <- request("https://data.cityofnewyork.us/resource/64uk-42ks.csv") |>
+        req_url_query(
+          `$select` = "bbl,borough,bct2020,unitsres,resarea,officearea,comarea,bldgarea,numfloors",
+          `$order`  = "bbl",
+          `$limit`  = page_size,
+          `$offset` = offset
+        ) |>
+        req_perform()
+
+      page <- read_csv(resp_body_string(resp),
+                       col_types = cols(.default = "c"))
+      pages[[length(pages) + 1]] <- page
+
+      if (nrow(page) < page_size) break
+      offset <- offset + page_size
+    }
+    write_csv(bind_rows(pages), pluto_file)
+  }
+
+  read_csv(pluto_file, col_types = cols(bbl = "c", borough = "c",
+                                        bct2020 = "c", .default = "d"))
+}
+
+pluto <- get_pluto()
+nrow(pluto)
+```
+
+### Data cleaning
+
+PLUTO's `bct2020` is a borough code plus a 6-digit tract number. I turn it into
+the 11-digit Census GEOID (state + county + tract) so it matches the ACS data.
+
+```{r}
+#| label: clean-pluto
+boro_fips <- c("1" = "061", "2" = "005", "3" = "047", "4" = "081", "5" = "085")
+
+pluto <- pluto |>
+  mutate(
+    bct2020 = str_remove(bct2020, "\\.0+$"),
+    GEOID = paste0("36", boro_fips[str_sub(bct2020, 1, 1)], str_sub(bct2020, 2, 7)),
+    across(c(unitsres, resarea, officearea, comarea, bldgarea, numfloors),
+           ~ replace_na(.x, 0))
+  ) |>
+  filter(!is.na(bct2020))
+
+# spot check: how many PLUTO tracts match an ACS tract?
+mean(unique(pluto$GEOID) %in% nyc_tracts$GEOID)
+
+# totals by tract, used in several questions
+pluto_tract <- pluto |>
+  group_by(GEOID) |>
+  summarize(
+    office_area = sum(officearea),
+    res_area    = sum(resarea),
+    com_area    = sum(comarea),
+    res_units   = sum(unitsres),
+    max_floors  = max(numfloors)
+  )
+
+tract_data <- nyc_tracts |>
+  st_drop_geometry() |>
+  left_join(pluto_tract, by = "GEOID") |>
+  left_join(tract_to_nta, by = "GEOID")
+```
+
+## Exploratory Data Analysis
+
+### Q1: Tract with the most office space
+
+```{r}
+#| label: q1
+top_office <- tract_data |>
+  arrange(desc(office_area)) |>
+  slice(1)
+
+tract_data |>
+  arrange(desc(office_area)) |>
+  slice(1:5) |>
+  select(Tract = NAME, Neighborhood = NTAName, `Office sq ft` = office_area) |>
+  mutate(`Office sq ft` = comma(`Office sq ft`)) |>
+  kable()
+```{r}
+#| label: q2
+nta_units <- tract_data |>
+  group_by(NTA2020, NTAName, BoroName) |>
+  summarize(res_units = sum(res_units, na.rm = TRUE), .groups = "drop") |>
+  arrange(desc(res_units))
+
+top_units <- nta_units |> slice(1)
+
+nta_units |>
+  slice(1:5) |>
+  select(Neighborhood = NTAName, Borough = BoroName, `Residential units` = res_units) |>
+  mutate(`Residential units` = comma(`Residential units`)) |>
+  kable()
+```
+
+`r top_units$NTAName` in `r top_units$BoroName` had the most residential units of any NYC neighborhood tabulation area, with `r comma(top_units$res_units)` units.
+### Q3: Highest population density
+`r top_units$NTAName` in `r top_units$BoroName` had the most residential units of any NYC neighborhood tabulation area, with `r comma(top_units$res_units)` units.
+I only keep tracts with at least 50 people and 10,000 sq ft of residential
+space, because tiny values make the ratio blow up.
+
+```{r}
+#| label: q3
+density <- tract_data |>
+  filter(total_pop >= 50, res_area >= 10000, res_units > 0) |>
+  mutate(
+    people_per_sqft = total_pop / res_area,
+    people_per_unit = total_pop / res_units
+  )
+
+top_sqft <- density |> arrange(desc(people_per_sqft)) |> slice(1)
+top_unit <- density |> arrange(desc(people_per_unit)) |> slice(1)
+
+bind_rows(
+  top_sqft |> mutate(Measure = "People per sq ft of residential space"),
+  top_unit |> mutate(Measure = "People per residential unit")
+) |>
+  select(Measure, Tract = NAME, Neighborhood = NTAName,
+         Population = total_pop, `Per sq ft` = people_per_sqft,
+         `Per unit` = people_per_unit) |>
+  mutate(`Per sq ft` = round(`Per sq ft`, 4), `Per unit` = round(`Per unit`, 2)) |>
+  kable()
+```
+
+<!-- WRITE: does the answer change? Compare top_sqft$NAME and top_unit$NAME. -->
+
+### Q4: Metro areas (outside NYC) with the biggest share of my group
+Among the tracts that met my cutoff, `r top_sqft$NAME` in `r top_sqft$NTAName` had the most people per square foot of residential space. Using people per residential unit, `r top_unit$NAME` in `r top_unit$NTAName` ranked first, at `r round(top_unit$people_per_unit, 2)` people per unit. `r if (top_sqft$GEOID == top_unit$GEOID) "The same tract ranked first under both measures." else "The top tract changed when I switched measures."`
+```{r}
+#| label: q4
+cbsa_table <- cbsa |>
+  st_drop_geometry() |>
+  filter(!is.na(group_share),
+         !str_detect(NAME, "New York-Newark"))
+
+top5_share <- cbsa_table |>
+  arrange(desc(group_share)) |>
+  slice(1:5)
+
+top5_share |>
+  select(`Metro area` = NAME, Population = total_pop,
+         !!GROUP_NAME := group_pop, Share = group_share) |>
+  mutate(Population = comma(Population),
+         across(all_of(GROUP_NAME), comma),
+         Share = percent(Share, accuracy = 0.1)) |>
+  kable()
+```
+
+### Q5: Ancestry mix in one of those metros
+Outside the New York–Newark area, the five areas with the highest local shares of Irish ancestry were `r paste(top5_share$NAME, collapse = "; ")`. `r top5_share$NAME[1]` ranked first, with `r percent(top5_share$group_share[1], accuracy = 0.1)` of its residents reporting Irish ancestry.
+I pick the most populous metro from the Q4 list. You can swap it for another.
+
+```{r}
+#| label: q5
+focus_cbsa <- top5_share |> arrange(desc(total_pop)) |> slice(1)
+
+# labels for every variable in the ancestry table
+var_file <- paste0("data/mp03/acs1_vars_", ACS1_YEAR, ".csv")
+acs1_vars <- cache_csv(var_file, function() load_variables(ACS1_YEAR, "acs1"))
+
+anc_file <- paste0("data/mp03/ancestry_", ANCESTRY_TABLE, "_", focus_cbsa$GEOID, ".csv")
+ancestry <- cache_csv(anc_file, function() {
+  get_acs(geography = "cbsa", table = ANCESTRY_TABLE,
+          year = ACS1_YEAR, survey = "acs1") |>
+    filter(GEOID == focus_cbsa$GEOID)
+})
+
+ancestry_clean <- ancestry |>
+  left_join(acs1_vars, by = c("variable" = "name")) |>
+  filter(variable != paste0(ANCESTRY_TABLE, "_001")) |>   # drop the total row
+  mutate(ancestry = str_remove(label, "^Estimate!!Total:?!!"),
+         ancestry = str_remove_all(ancestry, ":"),
+         ancestry = str_replace_all(ancestry, "!!", " - ")) |>
+  arrange(desc(estimate)) |>
+  slice(1:15)
+
+ggplot(ancestry_clean, aes(x = estimate, y = reorder(ancestry, estimate))) +
+  geom_col(fill = "steelblue") +
+  scale_x_continuous(labels = comma) +
+  labs(title = paste("Top 15 reported ancestries:", focus_cbsa$NAME),
+       x = "People", y = NULL,
+       caption = paste("Source: ACS 1-year", ACS1_YEAR, "table", ANCESTRY_TABLE)) +
+  theme_minimal()
+```
+
+### Q6: Where in the US does my group live?
+I chose `r focus_cbsa$NAME` because it had the largest total population of the five areas in Q4. About `r comma(focus_cbsa$group_pop)` residents, or `r percent(focus_cbsa$group_share, accuracy = 0.1)` of the local population, reported Irish ancestry. The chart puts that count alongside the other reported ancestry categories. People can report more than one ancestry, so some residents can appear in multiple bars.
+```{r}
+#| label: q6
+us_file <- paste0("data/mp03/us_", GROUP_VAR, "_", ACS1_YEAR, ".csv")
+us_total <- cache_csv(us_file, function() {
+  get_acs(geography = "us", variables = acs_vars,
+          year = ACS1_YEAR, survey = "acs1", output = "wide")
+})
+
+us_group <- us_total$group_popE
+
+metro_shares <- cbsa |>
+  st_drop_geometry() |>
+  filter(!is.na(group_pop)) |>
+  mutate(share_of_us_group = group_pop / us_group) |>
+  arrange(desc(group_pop))
+
+nyc_metro_share <- metro_shares |>
+  filter(str_detect(NAME, "New York-Newark")) |>
+  pull(share_of_us_group)
+
+metro_shares |>
+  slice(1:10) |>
+  select(`Metro area` = NAME, !!GROUP_NAME := group_pop,
+         `Share of all US` = share_of_us_group) |>
+  mutate(across(all_of(GROUP_NAME), comma),
+         `Share of all US` = percent(`Share of all US`, accuracy = 0.1)) |>
+  kable()
+```
+
+About `r comma(us_group)` people in the United States reported Irish ancestry. Of that national total, `r percent(nyc_metro_share, accuracy = 0.1)` lived in the New York–Newark metro area. The area with the largest count in the table was `r metro_shares$NAME[1]`, which accounted for `r percent(metro_shares$share_of_us_group[1], accuracy = 0.1)` of the national total.     
+`r GROUP_NAME` live in the NYC metro; US total `r comma(us_group)` -->
+
+### Q7: Population vs. housing
+
+```{r}
+#| label: q7
+housing <- tract_data |> filter(total_pop > 0, res_units > 0)
+
+pop_units_cor <- cor(housing$total_pop, housing$res_units)
+
+ggplot(housing, aes(x = res_units, y = total_pop)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  geom_smooth(method = "loess", se = FALSE, color = "blue") +
+  scale_x_continuous(labels = comma) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Tract population vs. residential units",
+       subtitle = "Red = straight line, Blue = flexible curve",
+       x = "Residential units (PLUTO)", y = "Population (ACS)") +
+  theme_minimal()
+```
+
+<!-- WRITE: is it linear? Correlation: `r round(pop_units_cor, 2)` -->
+
+The correlation between tract population and the number of residential units was `r round(pop_units_cor, 2)`.### Q8: Neighborhoods with the tallest buildings
+The correlation between tract population and the number of residential units was `r round(pop_units_cor, 2)`.
+```{r}
+#| label: q8
+tall <- pluto |>
+  left_join(tract_to_nta, by = "GEOID") |>
+  filter(!is.na(NTAName)) |>
+  group_by(NTAName, BoroName) |>
+  summarize(max_floors = max(numfloors),
+            avg_floors = mean(numfloors[numfloors > 0]),
+            .groups = "drop") |>
+  arrange(desc(max_floors))
+
+tall |>
+  slice(1:10) |>
+  mutate(avg_floors = round(avg_floors, 1)) |>
+  rename(Neighborhood = NTAName, Borough = BoroName,
+         `Tallest (floors)` = max_floors, `Average floors` = avg_floors) |>
+  kable()
+```
+
+### Q9: Population density across NYC
+`r tall$NTAName[1]` in `r tall$BoroName[1]` topped the list with a maximum of `r tall$max_floors[1]` floors. The next neighborhood in the table was `r tall$NTAName[2]`, with a maximum of `r tall$max_floors[2]` floors.
+```{r}
+#| label: q9
+ggplot(nyc_nta_pop) +
+  geom_sf(aes(fill = pop_density), color = "white", linewidth = 0.1) +
+  scale_fill_distiller(palette = "YlOrRd", direction = 1,
+                       labels = comma, name = "People per\nsq mile") +
+  labs(title = "Population density by NYC neighborhood (NTA)",
+       caption = paste("Source: ACS 5-year", ACS5_YEAR, "and NYC DCP NTAs")) +
+  theme_void()
+```
+
+### Q10: New Yorkers living in "primarily commercial" areas
+The darker areas on the map have more people per square mile. `r nyc_nta_pop$NTAName[which.max(nyc_nta_pop$pop_density)]` had the highest estimated density, at about `r comma(max(nyc_nta_pop$pop_density, na.rm = TRUE), accuracy = 1)` people per square mile.
+I call a tract "primarily commercial" when commercial floor area is more than
+half of its commercial + residential floor area. I also test a stricter 75% cutoff.
+
+```{r}
+#| label: q10
+commercial <- tract_data |>
+  filter(com_area + res_area > 0) |>
+  mutate(com_ratio = com_area / (com_area + res_area))
+
+commercial_summary <- tibble(cutoff = c(0.5, 0.75)) |>
+  rowwise() |>
+  mutate(
+    tracts = sum(commercial$com_ratio > cutoff),
+    people = sum(commercial$total_pop[commercial$com_ratio > cutoff], na.rm = TRUE)
+  ) |>
+  ungroup()
+
+pop_commercial <- commercial_summary$people[1]
+
+commercial_summary |>
+  mutate(cutoff = percent(cutoff), people = comma(people)) |>
+  rename(`Commercial share cutoff` = cutoff, Tracts = tracts, Residents = people) |>
+  kable()
+```
+
+About `r comma(pop_commercial)` New Yorkers lived in tracts where commercial space made up more than half of the combined commercial and residential floor area. When I raised the cutoff to more than 75%, the count dropped to `r comma(commercial_summary$people[2])` residents.
+## Atlas Entry: `r GROUP_NAME` Communities
+
+### Where they live in NYC
+About `r comma(pop_commercial)` New Yorkers lived in tracts where commercial space made up more than half of the combined commercial and residential floor area. When I raised the cutoff to more than 75%, the count dropped to `r comma(commercial_summary$people[2])` residents.
+
+```{r}
+#| label: map-nyc-group
+ggplot(nyc_nta_pop) +
+  geom_sf(aes(fill = group_share), color = "white", linewidth = 0.1) +
+  scale_fill_distiller(palette = "Greens", direction = 1,
+                       labels = percent, name = paste("Share", GROUP_NAME)) +
+  labs(title = paste("Share of residents reporting", GROUP_NAME, "ancestry"),
+       subtitle = "NYC Neighborhood Tabulation Areas",
+       caption = paste("Source: ACS 5-year", ACS5_YEAR)) +
+  theme_void()
+```
+
+```{r}
+#| label: nyc-top-ntas
+top_nta_group <- nyc_nta_pop |>
+  st_drop_geometry() |>
+  filter(total_pop >= 1000) |>
+  arrange(desc(group_share)) |>
+  slice(1:10)
+
+top_nta_group |>
+  select(Neighborhood = NTAName, Borough = BoroName,
+         !!GROUP_NAME := group_pop, Share = group_share) |>
+  mutate(across(all_of(GROUP_NAME), comma),
+         Share = percent(Share, accuracy = 0.1)) |>
+  kable()
+
+nyc_group_total <- sum(nyc_nta_pop$group_pop, na.rm = TRUE)
+```
+
+### Where they live across the US
+
+```{r}
+#| label: map-us-group
+cbsa_map <- cbsa |>
+  filter(!is.na(group_share)) |>
+  tigris::shift_geometry()
+
+ggplot(cbsa_map) +
+  geom_sf(aes(fill = group_share), color = NA) +
+  scale_fill_distiller(palette = "Greens", direction = 1,
+                       labels = percent, name = paste("Share", GROUP_NAME)) +
+  labs(title = paste("Share of residents reporting", GROUP_NAME, "ancestry"),
+       subtitle = "US metro and micro areas",
+       caption = paste("Source: ACS 1-year", ACS1_YEAR)) +
+  theme_void()
+```
+Irish immigration has been part of New York City's history for generations. One major wave came in the mid-1800s, when the Great Famine drove many people to leave Ireland. New York was a major point of arrival, and some of the people who arrived went on to settle in the city. I wanted to see how that history connects with where people report Irish ancestry today. The American Community Survey asks people about their ancestry, so the numbers can include people whose families have lived in the United States for several generations. [Museum of the City of New York](https://www.mcny.org/immigration)
+
+I estimated that about `r comma(nyc_group_total)` New York City residents reported Irish ancestry. Among the neighborhood tabulation areas with at least 1,000 residents, `r top_nta_group$NTAName[1]` in `r top_nta_group$BoroName[1]` had the highest share, at `r percent(top_nta_group$group_share[1], accuracy = 0.1)`. The next area was `r top_nta_group$NTAName[2]`, where `r percent(top_nta_group$group_share[2], accuracy = 0.1)` of residents reported Irish ancestry. I compared percentages because the neighborhoods have different population sizes. A smaller neighborhood can rank higher by percentage even if a larger neighborhood has more residents who report Irish ancestry.
+
+Across the United States, about `r comma(us_group)` people reported Irish ancestry. The New York–Newark metro area accounted for `r percent(nyc_metro_share, accuracy = 0.1)` of that national total. Outside the New York–Newark area, `r top5_share$NAME[1]` had the highest local share in my results, with `r percent(top5_share$group_share[1], accuracy = 0.1)` of its residents reporting Irish ancestry. That last percentage uses the area's own population. The New York–Newark percentage uses everyone in the country who reported Irish ancestry.
+
+The maps and tables helped me answer two questions. The first was where Irish ancestry makes up a large share of the local population. The second was where the largest numbers of people reporting Irish ancestry live. On the NYC map, the darker areas show where Irish ancestry is more common as a share of local residents. In the national table, I can see how much each metro area contributes to the country's total. Looking at both gave me a clearer view of how New York City fits into the national picture.
+     Inline numbers available:
+       `r comma(nyc_group_total)`                       people in NYC
+       `r top_nta_group$NTAName[1]`                     top NYC neighborhood
+       `r percent(top_nta_group$group_share[1], 0.1)`   its share
+       `r percent(nyc_metro_share, 0.1)`                share of US group in NYC metro
+       `r top5_share$NAME[1]`                           top metro by share outside NYC
+       `r percent(top5_share$group_share[1], 0.1)`      its share
+       `r comma(us_group)`                              US total -->
+
+## Conclusion
+
+<!-- WRITE: a short wrap-up paragraph. -->
+
+::: {.callout-note collapse="true" title="AI Usage Statement"}
+This project showed me how much the results depend on what I measure. A neighborhood can have a high percentage of residents reporting Irish ancestry even if another neighborhood has more people reporting it. The same idea came up in the housing analysis, where I compared population per square foot of residential space with population per residential unit.:::
+I used ChatGPT to review my R code, help look over mistakes,, and write inline R expressions that pull names and numbers into the report when it renders. However the writing is entirely my own.
