@@ -1,0 +1,430 @@
+---
+title: "Whose Work Reaches the Galleries?"
+subtitle: "Individual Report · DataVinci Final Project · STA 9750"
+author: "Sean Bosch"
+date: "December 17, 2026"
+format:
+  html:
+    toc: true
+    code-fold: true
+    code-summary: "Show the code"
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+Our team's overarching question is whether New York City's major art museums, The Metropolitan Museum of Art and the Museum of Modern Art (MoMA), have expanded the range of artists they collect, and whether that shift sped up after 2020. Farah looked at whether women make up a larger share of the artists the museums acquire. Felisita looked at where those artists come from. My specific question looks at the next step:
+
+> **Once a museum acquires an artist's work, does that work actually go on view?**
+
+This matters because a museum can change *what it buys* without changing *what visitors see*. Most of a large museum's collection is in storage at any given moment. If new acquisitions by women stay in storage while the walls keep showing the same artists, then a change in buying would barely reach the public. So my question tests whether the shift Farah measured shows up in the galleries.
+
+The short answer is that at MoMA, women's work is **more** likely to be on view than men's overall, but that advantage comes from *when* the work was acquired rather than from a simple preference. At The Met's Modern and Contemporary Art department, women's work is somewhat **less** likely to be on view, though The Met's records only allow minimum estimates.
+
+Our team summary report combines all three questions into one answer.
+
+## What Earlier Studies Measured
+
+Two earlier studies frame this question. Topaz and colleagues (2019) studied the artists in 18 major U.S. museum collections and estimated that about 87% are men and 85% are white. That study describes who is *in* the collections overall, not who is shown. The Burns Halperin Report (2022) looked at 31 U.S. museums from 2008 to 2020 and found that works by women made up about 11% of acquisitions and about 15% of exhibitions. Exhibitions are the closest measure to what I study here, and that report found women did a little better in exhibitions than in acquisitions.
+
+My analysis differs from both in three ways. It covers the years after 2020, when both studies stop. It counts artists instead of artworks, which, as I show below, can change the answer completely. And instead of temporary exhibitions, it uses each museum's own record of what is in a gallery today, which includes permanent collection galleries where most visitors spend their time.
+
+## Setup
+
+```{r}
+#| label: setup
+#| code-fold: false
+# Install any missing packages the first time, then load them
+needed <- c("tidyverse", "scales", "knitr")
+for (p in needed) {
+  if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+}
+library(tidyverse)
+library(scales)
+library(knitr)
+
+# One color scheme for every chart, matching the team presentation
+navy   <- "#1F3864"
+orange <- "#C55A11"
+gray   <- "#9DB0CF"
+
+theme_dv <- function() {
+  theme_minimal(base_size = 13) +
+    theme(plot.title = element_text(face = "bold", color = navy),
+          plot.subtitle = element_text(color = "gray30"),
+          plot.caption = element_text(color = "gray45", hjust = 0),
+          plot.title.position = "plot",
+          plot.caption.position = "plot",
+          panel.grid.minor = element_blank(),
+          legend.position = "top",
+          legend.title = element_blank())
+}
+```
+
+## Data Acquisition
+
+Both museums publish their full collection records on GitHub. MoMA publishes `Artworks.csv` (one row per artwork) and `Artists.csv` (one row per artist). The Met publishes `MetObjects.csv`, with one row per object in its Open Access collection. All three files are large, so the function below downloads each file only once and saves it in a local `data/` folder. Every later run reads the saved copy, which keeps the report fast and avoids hitting GitHub repeatedly.
+
+```{r}
+#| label: download
+#| code-fold: false
+
+#' Download a file once and return its local path
+#'
+#' @param url  Web address of the file
+#' @param file Name to save it under inside data/fp
+get_museum_file <- function(url, file) {
+  dir.create("data/fp", recursive = TRUE, showWarnings = FALSE)
+  path <- file.path("data/fp", file)
+  if (!file.exists(path)) {
+    options(timeout = max(1200, getOption("timeout")))  # Met file is about 340 MB
+    download.file(url, path, mode = "wb")
+  }
+  path
+}
+
+moma_works_path <- get_museum_file(
+  "https://media.githubusercontent.com/media/MuseumofModernArt/collection/main/Artworks.csv",
+  "Artworks.csv")
+met_path <- get_museum_file(
+  "https://media.githubusercontent.com/media/metmuseum/openaccess/master/MetObjects.csv",
+  "MetObjects.csv")
+
+# Read every column as text first so nothing is silently converted or dropped
+moma_raw <- read_csv(moma_works_path, col_types = cols(.default = "c"))
+met_raw  <- read_csv(met_path, col_types = cols(.default = "c"))
+```
+
+The MoMA file has `r comma(nrow(moma_raw))` artwork records and The Met file has `r comma(nrow(met_raw))` object records.
+
+## Data Cleaning and Quality Control
+
+### Deciding what "on view" means
+
+Each museum marks whether an object is currently in a gallery, but in different ways. MoMA's `OnView` column holds a gallery name for works that are up and is blank otherwise. The Met's `Gallery Number` column holds a room number for objects that are up and is blank otherwise. I treat a non-blank value as "on view." Two cautions apply. First, these are **snapshots of the day the files were exported**, so they say nothing about what was on view last year. Second, a blank does not prove a work has never been shown, only that it is not up right now.
+
+### Deciding who counts as an artist
+
+Many artworks have more than one maker. A print might list an artist, a printer and a publisher, and a design object might list a company. To keep the question clear, I only use **works with a single listed maker**. At MoMA, that means the `ConstituentID` field has no comma. At The Met, multiple makers are separated by a pipe (`|`), so I keep only works with no pipe in `Artist Display Name`.
+
+### Counting artists, not artworks
+
+This is the most important choice in the whole project. Museums often receive huge gifts of work by one artist. If I counted artworks, a single gift could decide the answer. So I collapse the data to **one row per artist**: an artist counts as "on view" if *any* of their acquired works is currently in a gallery.
+
+The function below does this for both museums.
+
+```{r}
+#| label: artist-level
+#| code-fold: false
+
+#' Collapse artwork rows to one row per artist
+#'
+#' @param works  Data frame with columns id, female, on_view, year
+#' @return One row per artist with gender, whether any work is on view,
+#'         number of works, and whether they were acquired after 2020
+to_artist_level <- function(works) {
+  works |>
+    group_by(id) |>
+    summarise(female   = any(female),
+              on_view  = any(on_view),
+              n_works  = n(),
+              period   = if_else(max(year) >= 2020, "2020-2025", "2000-2019"),
+              .groups  = "drop")
+}
+```
+
+### MoMA
+
+MoMA records gender in parentheses, such as `(female)` or `(male)`. I clean that into a plain label, keep works acquired from 2000 through 2025, and keep only artists recorded as female or male. Artists with a blank gender are dropped from the percentages, because a blank does not tell us anything. Many of these blanks are companies rather than people: in our team's earlier check, at least 27% of blank-gender MoMA entries had names like "Inc." or "Co.," including Casio and Knoll International.
+
+```{r}
+#| label: moma-clean
+moma_works <- moma_raw |>
+  filter(!is.na(ConstituentID), !str_detect(ConstituentID, ",")) |>
+  mutate(year    = as.integer(str_sub(DateAcquired, 1, 4)),
+         gender  = str_to_lower(str_remove_all(Gender, "[()]")),
+         on_view = !is.na(OnView) & OnView != "",
+         id      = ConstituentID) |>
+  filter(between(year, 2000, 2025))
+
+moma_gender_counts <- moma_works |>
+  distinct(id, gender) |>
+  count(gender, sort = TRUE)
+
+moma_artists <- moma_works |>
+  filter(gender %in% c("female", "male")) |>
+  mutate(female = gender == "female") |>
+  to_artist_level()
+
+kable(head(moma_gender_counts, 5), col.names = c("Recorded gender", "Artists"),
+      caption = "MoMA artists with a one-artist work acquired 2000-2025, by recorded gender")
+```
+
+After cleaning, MoMA has `r comma(nrow(moma_works))` one-artist works acquired from 2000 to 2025, made by `r comma(nrow(moma_artists))` artists with a recorded gender of female or male. Only a handful of artists have other labels (for example, non-binary), too few to analyze separately.
+
+### The Met
+
+The Met's data needs more care. Its `Artist Gender` field only ever contains `"Female"` or a blank; it never says "Male." A blank can mean a man, or simply a woman whose gender was never entered. So every share of women I calculate for The Met is a **minimum**. I limit The Met to the **Modern and Contemporary Art** department, so it is compared with MoMA on similar art, and I use `Artist Display Name` to identify artists, because some one-artist rows are missing a `Constituent ID`. Matching on names is less reliable than matching on ID numbers (two artists can share a name), which is another reason to read The Met's figures as rough.
+
+```{r}
+#| label: met-clean
+met_works <- met_raw |>
+  filter(Department == "Modern and Contemporary Art",
+         !is.na(`Artist Display Name`),
+         !str_detect(`Artist Display Name`, "\\|")) |>
+  mutate(year    = as.integer(AccessionYear),
+         female  = !is.na(`Artist Gender`) & `Artist Gender` == "Female",
+         on_view = !is.na(`Gallery Number`) & `Gallery Number` != "",
+         id      = `Artist Display Name`) |>
+  filter(between(year, 2000, 2025))
+
+met_artists <- to_artist_level(met_works)
+```
+
+The Met's department has `r comma(nrow(met_works))` one-artist objects acquired from 2000 to 2025, by `r comma(nrow(met_artists))` artists.
+
+### Checking the dates
+
+Because my main comparison splits artists by when they were acquired, the acquisition dates need to be trustworthy. The check below counts records with a missing date or a year that cannot be right (before the museum opened or after this year).
+
+```{r}
+#| label: date-check
+date_check <- tibble(
+  museum = c("MoMA (all works)", "The Met (all objects)"),
+  records = c(nrow(moma_raw), nrow(met_raw)),
+  missing_year = c(sum(is.na(as.integer(str_sub(moma_raw$DateAcquired, 1, 4)))),
+                   sum(is.na(as.integer(met_raw$AccessionYear)))),
+  impossible_year = c(sum(as.integer(str_sub(moma_raw$DateAcquired, 1, 4)) > 2026 |
+                            as.integer(str_sub(moma_raw$DateAcquired, 1, 4)) < 1929, na.rm = TRUE),
+                      sum(as.integer(met_raw$AccessionYear) > 2026 |
+                            as.integer(met_raw$AccessionYear) < 1870, na.rm = TRUE))
+)
+kable(date_check |> mutate(across(-museum, comma)),
+      col.names = c("File", "Records", "Missing year", "Impossible year"),
+      caption = "Acquisition date problems in the full files")
+```
+
+MoMA has `r comma(date_check$missing_year[1])` works with no usable acquisition date, and The Met has `r comma(date_check$missing_year[2])` objects with no accession year. The Met also has `r comma(date_check$impossible_year[2])` objects with a year that cannot be right, such as 2056. Our team traced one of these to a typo: a 2024 gift recorded as 2056. Records with a missing or impossible year drop out of my 2000–2025 window automatically, so they cannot distort the comparison. They are a small share of each file, so I do not expect them to change the results, but a careful follow-up could correct the obvious typos by hand from the credit line, which usually states the gift year.
+
+## Exploratory Data Analysis
+
+### Almost everything is in storage
+
+The first thing the data shows is how little of a collection is on view. Of MoMA's one-artist works acquired since 2000, only `r percent(mean(moma_works$on_view), accuracy = 0.1)` are in a gallery today. Counting artists instead, `r percent(mean(moma_artists$on_view), accuracy = 0.1)` of MoMA's artists have at least one work up. At The Met's modern department, `r percent(mean(met_artists$on_view), accuracy = 0.1)` of artists do. So being on view is rare, and small differences in the rate can matter a lot.
+
+### A few artists dominate the artwork counts
+
+```{r}
+#| label: eda-works
+works_summary <- moma_artists |>
+  summarise(median_works = median(n_works), max_works = max(n_works))
+
+top_on_view <- moma_works |>
+  filter(on_view) |>
+  count(Artist, gender, sort = TRUE) |>
+  head(5)
+
+kable(top_on_view, col.names = c("Artist", "Gender", "Works on view"),
+      caption = "MoMA artists with the most works on view (one-artist works acquired 2000-2025)")
+```
+
+The typical MoMA artist in this data has `r works_summary$median_works` works acquired since 2000, but one artist has `r comma(works_summary$max_works)`. The table shows the same imbalance among works on view: Sophie Calle alone accounts for `r top_on_view$n[1]` works, all from one installation. This is exactly the situation where counting artworks misleads.
+
+```{r}
+#| label: fig-artworks-vs-artists
+#| fig-cap: "Women's share of MoMA's on-view acquisitions depends on what you count. One 200-work installation pushes the artwork count above half."
+by_artwork <- moma_works |>
+  filter(on_view, gender %in% c("female", "male")) |>
+  summarise(share = mean(gender == "female")) |>
+  pull(share)
+by_artist <- mean(moma_artists$female[moma_artists$on_view])
+
+tibble(method = factor(c("Counting artworks", "Counting artists"),
+                       levels = c("Counting artworks", "Counting artists")),
+       share  = c(by_artwork, by_artist)) |>
+  ggplot(aes(x = method, y = share, fill = method)) +
+  geom_col(width = 0.55) +
+  geom_text(aes(label = percent(share, accuracy = 1)), vjust = -0.5,
+            size = 5, fontface = "bold", color = navy) +
+  scale_fill_manual(values = c(gray, orange), guide = "none") +
+  scale_y_continuous(labels = percent, limits = c(0, 0.65)) +
+  labs(title = "Same galleries, two different answers",
+       subtitle = "Women's share of MoMA's on-view work acquired 2000-2025",
+       x = NULL, y = NULL,
+       caption = "Source: MoMA Artworks.csv (GitHub). One-artist works with recorded gender.") +
+  theme_dv()
+```
+
+By artwork, `r percent(by_artwork, accuracy = 1)` of MoMA's on-view acquisitions are by women. By artist, it is `r percent(by_artist, accuracy = 1)`. Both numbers are "true," but only the artist count answers a question about *whose* work gets shown. From here on, every number counts artists.
+
+## Analysis
+
+### Who is acquired versus who is shown
+
+```{r}
+#| label: visibility-table
+visibility <- bind_rows(
+  moma_artists |> mutate(museum = "MoMA"),
+  met_artists  |> mutate(museum = "The Met*")
+) |>
+  group_by(museum) |>
+  summarise(artists        = n(),
+            share_acquired = mean(female),
+            share_on_view  = mean(female[on_view]),
+            rate_women     = mean(on_view[female]),
+            rate_men_other = mean(on_view[!female]),
+            .groups = "drop") |>
+  mutate(ratio = rate_women / rate_men_other)
+
+visibility |>
+  mutate(across(c(share_acquired, share_on_view, rate_women, rate_men_other),
+                ~ percent(.x, accuracy = 0.1)),
+         ratio = number(ratio, accuracy = 0.01, suffix = "×")) |>
+  kable(col.names = c("Museum", "Artists", "Women: share acquired", "Women: share on view",
+                      "On-view rate, women", "On-view rate, others", "Ratio"),
+        caption = "Artists with a one-artist work acquired 2000-2025. *The Met: Modern and Contemporary Art only; women's shares are minimums, and 'others' includes artists whose gender was never recorded.")
+```
+
+```{r}
+#| label: fig-visibility
+#| fig-cap: "Women's share of artists acquired compared with their share of artists on view today."
+visibility |>
+  select(museum, `Artists acquired, 2000-2025` = share_acquired,
+         `Artists on view today` = share_on_view) |>
+  pivot_longer(-museum, names_to = "group", values_to = "share") |>
+  ggplot(aes(x = museum, y = share, fill = group)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  geom_text(aes(label = percent(share, accuracy = 1)),
+            position = position_dodge(width = 0.7), vjust = -0.5,
+            size = 4.5, fontface = "bold", color = navy) +
+  scale_fill_manual(values = c(gray, orange)) +
+  scale_y_continuous(labels = percent, limits = c(0, 0.45)) +
+  labs(title = "MoMA shows women more than it buys them",
+       subtitle = "Women's share of artists: acquired vs. on view",
+       x = NULL, y = NULL,
+       caption = "Source: MoMA Artworks.csv and The Met MetObjects.csv (GitHub).\n*The Met: Modern & Contemporary only; shares are minimums.") +
+  theme_dv()
+```
+
+At MoMA, women are `r percent(visibility$share_acquired[1], accuracy = 1)` of the artists acquired since 2000 but `r percent(visibility$share_on_view[1], accuracy = 1)` of those with work on view. Put another way, `r percent(visibility$rate_women[1], accuracy = 0.1)` of women MoMA acquired have work up, compared with `r percent(visibility$rate_men_other[1], accuracy = 0.1)` of men, so a woman's work is about `r number(visibility$ratio[1], accuracy = 0.1)` times as likely to be on view.
+
+At The Met's modern department, the pattern runs the other way. Women are at least `r percent(visibility$share_acquired[2], accuracy = 1)` of artists acquired but at least `r percent(visibility$share_on_view[2], accuracy = 1)` of those on view, and their on-view rate (`r percent(visibility$rate_women[2], accuracy = 0.1)`) is lower than everyone else's (`r percent(visibility$rate_men_other[2], accuracy = 0.1)`). Because some of "everyone else" are probably women with a blank gender field, I would not put much weight on the exact size of this gap.
+
+### Is MoMA's gap real?
+
+Since only a few percent of artists are on view, a gap of about two percentage points could be luck. I checked it two ways. A standard two-sample test of proportions compares the two on-view rates directly. A permutation test shuffles the gender labels randomly 5,000 times and counts how often a gap this big appears by chance.
+
+```{r}
+#| label: moma-tests
+moma_test <- with(moma_artists,
+  prop.test(c(sum(on_view[female]), sum(on_view[!female])),
+            c(sum(female), sum(!female))))
+
+set.seed(9750)
+observed_gap <- with(moma_artists, mean(on_view[female]) - mean(on_view[!female]))
+shuffled_gaps <- replicate(5000, {
+  shuffled <- sample(moma_artists$female)
+  mean(moma_artists$on_view[shuffled]) - mean(moma_artists$on_view[!shuffled])
+})
+perm_p <- mean(abs(shuffled_gaps) >= abs(observed_gap))
+```
+
+The test of proportions gives p = `r number(moma_test$p.value, accuracy = 0.001)`, with a 95% confidence interval for the gap of `r percent(moma_test$conf.int[1], accuracy = 0.1)` to `r percent(moma_test$conf.int[2], accuracy = 0.1)`. In the permutation test, only `r percent(perm_p, accuracy = 0.1)` of random shuffles produced a gap as large as the real one. So the overall gap at MoMA is unlikely to be chance.
+
+### Why the gap exists: timing
+
+The next question is *why* women's work is more visible. The key is **when** the work arrived. Farah's analysis shows that women became a much larger share of MoMA's acquisitions after 2020. And recently acquired work is far more likely to be on view, since museums often show new acquisitions soon after they arrive. If both of these are true, women would look more visible overall even if MoMA treated men and women the same within each period.
+
+```{r}
+#| label: fig-period
+#| fig-cap: "Share of MoMA artists with work on view today, by when their work was acquired and by gender."
+period_rates <- moma_artists |>
+  mutate(gender = if_else(female, "Women", "Men")) |>
+  group_by(period, gender) |>
+  summarise(artists = n(), rate = mean(on_view), .groups = "drop")
+
+ggplot(period_rates, aes(x = period, y = rate, fill = gender)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  geom_text(aes(label = paste0(percent(rate, accuracy = 0.1), "\n(n = ", comma(artists), ")")),
+            position = position_dodge(width = 0.7), vjust = -0.3,
+            size = 3.6, color = navy, lineheight = 0.9) +
+  scale_fill_manual(values = c("Men" = gray, "Women" = orange)) +
+  scale_y_continuous(labels = percent, limits = c(0, 0.2)) +
+  labs(title = "Recent acquisitions are far more likely to be on view",
+       subtitle = "Share of MoMA artists with work in a gallery today",
+       x = "Period of most recent acquisition", y = NULL,
+       caption = "Source: MoMA Artworks.csv (GitHub). Artists counted once; period = year of their most recent acquisition.") +
+  theme_dv()
+```
+
+```{r}
+#| label: period-numbers
+p_old_w <- period_rates |> filter(period == "2000-2019", gender == "Women") |> pull(rate)
+p_old_m <- period_rates |> filter(period == "2000-2019", gender == "Men")   |> pull(rate)
+p_new_w <- period_rates |> filter(period == "2020-2025", gender == "Women") |> pull(rate)
+p_new_m <- period_rates |> filter(period == "2020-2025", gender == "Men")   |> pull(rate)
+```
+
+The chart confirms it. Artists whose work arrived from 2020 to 2025 are roughly four times as likely to have work up as artists from 2000 to 2019. Women make up a much larger share of that recent, highly visible group. **Within** each period, the picture is mixed. Among artists acquired from 2000 to 2019, women's work is more likely to be on view (`r percent(p_old_w, accuracy = 0.1)` vs. `r percent(p_old_m, accuracy = 0.1)`). But among artists acquired from 2020 to 2025, men's work is more likely to be on view (`r percent(p_new_m, accuracy = 0.1)` vs. `r percent(p_new_w, accuracy = 0.1)`).
+
+This is an example of Simpson's paradox: a pattern in the combined data can weaken or reverse inside the groups that make it up. So the honest version of my finding is this. MoMA's galleries **do** show a larger share of women than its older collection would suggest, and that is mainly because MoMA has been acquiring more women recently and shows recent acquisitions. It is not evidence that MoMA gives women's work extra wall space once it is acquired.
+
+### Where in the museum?
+
+```{r}
+#| label: dept-table
+moma_dept <- moma_works |>
+  filter(gender %in% c("female", "male")) |>
+  group_by(id) |>
+  summarise(female = first(gender) == "female", on_view = any(on_view),
+            department = names(which.max(table(Department))), .groups = "drop") |>
+  group_by(department) |>
+  summarise(artists = n(), women_acquired = mean(female),
+            artists_on_view = sum(on_view),
+            women_on_view = if_else(artists_on_view > 0, mean(female[on_view]), NA_real_),
+            .groups = "drop") |>
+  filter(artists >= 50) |>
+  arrange(desc(artists))
+
+moma_dept |>
+  mutate(across(c(women_acquired, women_on_view), ~ percent(.x, accuracy = 1))) |>
+  kable(col.names = c("Department", "Artists", "Women: share acquired",
+                      "Artists on view", "Women: share on view"),
+        caption = "MoMA departments with at least 50 artists (each artist assigned to the department where most of their works sit)")
+```
+
+The department breakdown shows where the overall result comes from. In Drawings & Prints, the largest department, women's share on view is close to their share acquired. The big jumps are in Photography and in Media and Performance, where women are a much larger share of the artists on view than of the artists acquired. Those departments have only a few dozen artists on view, so a handful of installations can move the percentages a lot.
+
+## Limitations
+
+- **Snapshots only.** "On view" describes the day each file was exported. I cannot see whether display patterns changed over time, or how long a work stays up.
+- **The Met's gender field.** The Met only records "Female," so its shares of women are minimums and its comparison group mixes men with unrecorded women.
+- **Matching The Met by name.** Using display names instead of ID numbers can merge two artists who share a name or split one artist whose name is written two ways.
+- **One-artist works only.** Collaborations and design objects with companies listed are left out, which removes a lot of Architecture & Design.
+- **Gender is a limited category.** It reflects how museums record people, with many blanks and only a few artists recorded outside "female" and "male."
+
+## Conclusion
+
+My question was whether art the museums acquire actually reaches the public. At MoMA, the answer adds a useful layer to our team's findings. Women are a clearly larger share of the artists on view (`r percent(visibility$share_on_view[1], accuracy = 1)`) than of the artists acquired since 2000 (`r percent(visibility$share_acquired[1], accuracy = 1)`), and that gap is statistically significant. But the reason is timing. MoMA has been acquiring a much higher share of women since 2020, and it puts recent acquisitions on view far more often. Within the 2020–2025 group itself, men's work is shown slightly more often. So the change visitors see at MoMA is real, and it flows from the change in acquisitions that Farah documented, rather than from a separate effort to display women's work.
+
+This matters for our team's overall answer. Farah found that women's share of the artists MoMA acquires nearly doubled after 2020. My results show that this change is not stuck in storage: it is the main reason MoMA's galleries now show a noticeably higher share of women than its older acquisitions would. In other words, the change in buying is reaching visitors. At the same time, the reversal inside the recent group is a warning against reading too much into one headline number. If MoMA wanted its galleries to reflect its new collecting fully, the recent group is where it would need to look.
+
+At The Met's modern department, women are no more visible than they are in acquisitions, and possibly less, though The Met's records are too incomplete to say by how much.
+
+The most useful next step would be to save the museums' files regularly, for example once a month, so that "on view" could be tracked over time. That would show whether recent acquisitions by women stay on view as long as those by men, which a single snapshot cannot answer.
+
+## References
+
+Burns, C., & Halperin, J. (2022). *The Burns Halperin Report 2022*. Artnet News and Studio Burns. <https://news.artnet.com/art-world/full-data-rundown-burns-halperin-report-2227460>
+
+The Metropolitan Museum of Art. (2026). *The Metropolitan Museum of Art Open Access CSV* [Data set]. GitHub. <https://github.com/metmuseum/openaccess>
+
+The Museum of Modern Art. (2026). *MoMA collection data* [Data set]. GitHub. <https://github.com/MuseumofModernArt/collection>
+
+Topaz, C. M., Klingenberg, B., Turek, D., Heggeseth, B., Harris, P. E., Blackwood, J. C., Chavoya, C. O., Nelson, S., & Murphy, K. M. (2019). Diversity of artists in major U.S. museums. *PLOS ONE, 14*(3), e0212852. <https://doi.org/10.1371/journal.pone.0212852>
+
+::: {.callout-note collapse="true" title="AI Usage Statement"}
+I used Claude (Anthropic) to write the R code for this report, check the numbers against the museums' raw files, and draft the text from my team's final presentation and my own analysis. I reviewed the code, the results and the writing before submitting.
+:::
