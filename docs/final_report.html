@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Does Acquired Art Actually Go on View? – STA 9750 Submission Material</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-0db1d30775a04d3a7881bb2757bf30a4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">STA 9750 Submission Material</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#what-earlier-studies-measured" id="toc-what-earlier-studies-measured" class="nav-link" data-scroll-target="#what-earlier-studies-measured">What Earlier Studies Measured</a></li>
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
+  <li><a href="#data-acquisition" id="toc-data-acquisition" class="nav-link" data-scroll-target="#data-acquisition">Data Acquisition</a></li>
+  <li><a href="#data-cleaning-and-quality-control" id="toc-data-cleaning-and-quality-control" class="nav-link" data-scroll-target="#data-cleaning-and-quality-control">Data Cleaning and Quality Control</a>
+  <ul class="collapse">
+  <li><a href="#deciding-what-on-view-means" id="toc-deciding-what-on-view-means" class="nav-link" data-scroll-target="#deciding-what-on-view-means">Deciding what “on view” means</a></li>
+  <li><a href="#deciding-who-counts-as-an-artist" id="toc-deciding-who-counts-as-an-artist" class="nav-link" data-scroll-target="#deciding-who-counts-as-an-artist">Deciding who counts as an artist</a></li>
+  <li><a href="#counting-artists-not-artworks" id="toc-counting-artists-not-artworks" class="nav-link" data-scroll-target="#counting-artists-not-artworks">Counting artists, not artworks</a></li>
+  <li><a href="#moma" id="toc-moma" class="nav-link" data-scroll-target="#moma">MoMA</a></li>
+  <li><a href="#the-met" id="toc-the-met" class="nav-link" data-scroll-target="#the-met">The Met</a></li>
+  <li><a href="#checking-the-dates" id="toc-checking-the-dates" class="nav-link" data-scroll-target="#checking-the-dates">Checking the dates</a></li>
+  </ul></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis">Exploratory Data Analysis</a>
+  <ul class="collapse">
+  <li><a href="#almost-everything-is-in-storage" id="toc-almost-everything-is-in-storage" class="nav-link" data-scroll-target="#almost-everything-is-in-storage">Almost everything is in storage</a></li>
+  <li><a href="#a-few-artists-dominate-the-artwork-counts" id="toc-a-few-artists-dominate-the-artwork-counts" class="nav-link" data-scroll-target="#a-few-artists-dominate-the-artwork-counts">A few artists dominate the artwork counts</a></li>
+  </ul></li>
+  <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a>
+  <ul class="collapse">
+  <li><a href="#who-is-acquired-versus-who-is-shown" id="toc-who-is-acquired-versus-who-is-shown" class="nav-link" data-scroll-target="#who-is-acquired-versus-who-is-shown">Who is acquired versus who is shown</a></li>
+  <li><a href="#is-momas-gap-real" id="toc-is-momas-gap-real" class="nav-link" data-scroll-target="#is-momas-gap-real">Is MoMA’s gap real?</a></li>
+  <li><a href="#why-the-gap-exists-timing" id="toc-why-the-gap-exists-timing" class="nav-link" data-scroll-target="#why-the-gap-exists-timing">Why the gap exists: timing</a></li>
+  <li><a href="#where-in-the-museum" id="toc-where-in-the-museum" class="nav-link" data-scroll-target="#where-in-the-museum">Where in the museum?</a></li>
+  </ul></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#ai-usage-statement" id="toc-ai-usage-statement" class="nav-link" data-scroll-target="#ai-usage-statement">AI Usage Statement</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Does Acquired Art Actually Go on View?</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Individual report: Sean Bosch</strong> · Team DataVinci (Farah Topia, Sean Bosch, Felisita Cheung) · STA 9750 · <em>Whose Art Is in NYC’s Museums? Acquisitions at The Met and MoMA, 2000-2025</em></p>
+<blockquote class="blockquote">
+<p><strong>Short answer:</strong> At MoMA, women’s work is <em>more</em> likely to be on view than men’s (6.0% vs.&nbsp;4.1% of artists), but the advantage comes from <em>when</em> work was acquired, not from a preference. At The Met’s Modern and Contemporary department, women’s work looks somewhat <em>less</em> likely to be on view, though The Met’s records only allow minimum estimates.</p>
+</blockquote>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Our team’s overarching question is whether New York City’s major art museums, The Metropolitan Museum of Art and the Museum of Modern Art (MoMA), have expanded the range of artists they collect, and whether that shift sped up after 2020. Farah looked at whether women make up a larger share of the artists the museums acquire. Felisita looked at where those artists come from. My specific question looks at the next step:</p>
+<blockquote class="blockquote">
+<p><strong>Once a museum acquires an artist’s work, does that work actually go on view?</strong></p>
+</blockquote>
+<p>This matters because a museum can change <em>what it buys</em> without changing <em>what visitors see</em>. Most of a large museum’s collection is in storage at any given moment. If new acquisitions by women stay in storage while the walls keep showing the same artists, then a change in buying would barely reach the public. So my question tests whether the shift Farah measured shows up in the galleries.</p>
+<p>The short answer is that at MoMA, women’s work is <strong>more</strong> likely to be on view than men’s overall, but that advantage comes from <em>when</em> the work was acquired rather than from a simple preference. At The Met’s Modern and Contemporary Art department, women’s work is somewhat <strong>less</strong> likely to be on view, though The Met’s records only allow minimum estimates.</p>
+<p>Our team summary report combines all three questions into one answer.</p>
+</section>
+<section id="what-earlier-studies-measured" class="level2">
+<h2 class="anchored" data-anchor-id="what-earlier-studies-measured">What Earlier Studies Measured</h2>
+<p>Two earlier studies frame this question. Topaz and colleagues (2019) studied the artists in 18 major U.S. museum collections and estimated that about 87% are men and 85% are white. That study describes who is <em>in</em> the collections overall, not who is shown. The Burns Halperin Report (2022) looked at 31 U.S. museums from 2008 to 2020 and found that works by women made up about 11% of acquisitions and about 15% of exhibitions. Exhibitions are the closest measure to what I study here, and that report found women did a little better in exhibitions than in acquisitions.</p>
+<p>My analysis differs from both in three ways. It covers the years after 2020, when both studies stop. It counts artists instead of artworks, which, as I show below, can change the answer completely. And instead of temporary exhibitions, it uses each museum’s own record of what is in a gallery today, which includes permanent collection galleries where most visitors spend their time.</p>
+</section>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">Setup</h2>
+</section>
+<section id="data-acquisition" class="level2">
+<h2 class="anchored" data-anchor-id="data-acquisition">Data Acquisition</h2>
+<p>Both museums publish their full collection records on GitHub. MoMA publishes <code>Artworks.csv</code> (one row per artwork) and <code>Artists.csv</code> (one row per artist). The Met publishes <code>MetObjects.csv</code>, with one row per object in its Open Access collection. All three files are large, so the function below downloads each file only once and saves it in a local <code>data/</code> folder. Every later run reads the saved copy, which keeps the report fast and avoids hitting GitHub repeatedly.</p>
+<p>The MoMA file has 161,042 artwork records and The Met file has 503,713 object records.</p>
+</section>
+<section id="data-cleaning-and-quality-control" class="level2">
+<h2 class="anchored" data-anchor-id="data-cleaning-and-quality-control">Data Cleaning and Quality Control</h2>
+<section id="deciding-what-on-view-means" class="level3">
+<h3 class="anchored" data-anchor-id="deciding-what-on-view-means">Deciding what “on view” means</h3>
+<p>Each museum marks whether an object is currently in a gallery, but in different ways. MoMA’s <code>OnView</code> column holds a gallery name for works that are up and is blank otherwise. The Met’s <code>Gallery Number</code> column holds a room number for objects that are up and is blank otherwise. I treat a non-blank value as “on view.” Two cautions apply. First, these are <strong>snapshots of the day the files were exported</strong>, so they say nothing about what was on view last year. Second, a blank does not prove a work has never been shown, only that it is not up right now.</p>
+</section>
+<section id="deciding-who-counts-as-an-artist" class="level3">
+<h3 class="anchored" data-anchor-id="deciding-who-counts-as-an-artist">Deciding who counts as an artist</h3>
+<p>Many artworks have more than one maker. A print might list an artist, a printer and a publisher, and a design object might list a company. To keep the question clear, I only use <strong>works with a single listed maker</strong>. At MoMA, that means the <code>ConstituentID</code> field has no comma. At The Met, multiple makers are separated by a pipe (<code>|</code>), so I keep only works with no pipe in <code>Artist Display Name</code>.</p>
+</section>
+<section id="counting-artists-not-artworks" class="level3">
+<h3 class="anchored" data-anchor-id="counting-artists-not-artworks">Counting artists, not artworks</h3>
+<p>This is the most important choice in the whole project. Museums often receive huge gifts of work by one artist. If I counted artworks, a single gift could decide the answer. So I collapse the data to <strong>one row per artist</strong>: an artist counts as “on view” if <em>any</em> of their acquired works is currently in a gallery.</p>
+<p>The function below does this for both museums.</p>
+</section>
+<section id="moma" class="level3">
+<h3 class="anchored" data-anchor-id="moma">MoMA</h3>
+<p>MoMA records gender in parentheses, such as <code>(female)</code> or <code>(male)</code>. I clean that into a plain label, keep works acquired from 2000 through 2025, and keep only artists recorded as female or male. Artists with a blank gender are dropped from the percentages, because a blank does not tell us anything. Many of these blanks are companies rather than people: in our team’s earlier check, at least 27% of blank-gender MoMA entries had names like “Inc.” or “Co.,” including Casio and Knoll International.</p>
+<p><strong>MoMA artists with a one-artist work acquired 2000-2025, by recorded gender</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Recorded gender</th>
+<th>Artists</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>male</td>
+<td>3616</td>
+</tr>
+<tr class="even">
+<td>female</td>
+<td>1324</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>556</td>
+</tr>
+<tr class="even">
+<td>non-binary</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>female transwoman</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>After cleaning, MoMA has 52,026 one-artist works acquired from 2000 to 2025, made by 4,940 artists with a recorded gender of female or male. Only a handful of artists have other labels (for example, non-binary), too few to analyze separately.</p>
+</section>
+<section id="the-met" class="level3">
+<h3 class="anchored" data-anchor-id="the-met">The Met</h3>
+<p>The Met’s data needs more care. Its <code>Artist Gender</code> field only ever contains <code>"Female"</code> or a blank; it never says “Male.” A blank can mean a man, or simply a woman whose gender was never entered. So every share of women I calculate for The Met is a <strong>minimum</strong>. I limit The Met to the <strong>Modern and Contemporary Art</strong> department, so it is compared with MoMA on similar art, and I use <code>Artist Display Name</code> to identify artists, because some one-artist rows are missing a <code>Constituent ID</code>. Matching on names is less reliable than matching on ID numbers (two artists can share a name), which is another reason to read The Met’s figures as rough.</p>
+<p>The Met’s department has 3,257 one-artist objects acquired from 2000 to 2025, by 1,188 artists.</p>
+</section>
+<section id="checking-the-dates" class="level3">
+<h3 class="anchored" data-anchor-id="checking-the-dates">Checking the dates</h3>
+<p>Because my main comparison splits artists by when they were acquired, the acquisition dates need to be trustworthy. The check below counts records with a missing date or a year that cannot be right (before the museum opened or after this year).</p>
+<p><strong>Acquisition date problems in the full files</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Records</th>
+<th>Missing year</th>
+<th>Impossible year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MoMA (all works)</td>
+<td>161,042</td>
+<td>5,463</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>The Met (all objects)</td>
+<td>503,713</td>
+<td>4,259</td>
+<td>223</td>
+</tr>
+</tbody>
+</table>
+<p>MoMA has 5,463 works with no usable acquisition date, and The Met has 4,259 objects with no accession year. The Met also has 223 objects with a year that cannot be right, such as 2056. Our team traced one of these to a typo: a 2024 gift recorded as 2056. Records with a missing or impossible year drop out of my 2000–2025 window automatically, so they cannot distort the comparison. They are a small share of each file, so I do not expect them to change the results, but a careful follow-up could correct the obvious typos by hand from the credit line, which usually states the gift year.</p>
+</section>
+</section>
+<section id="exploratory-data-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="exploratory-data-analysis">Exploratory Data Analysis</h2>
+<section id="almost-everything-is-in-storage" class="level3">
+<h3 class="anchored" data-anchor-id="almost-everything-is-in-storage">Almost everything is in storage</h3>
+<p>The first thing the data shows is how little of a collection is on view. Of MoMA’s one-artist works acquired since 2000, only 1.5% are in a gallery today. Counting artists instead, 4.6% of MoMA’s artists have at least one work up. At The Met’s modern department, 6.1% of artists do. So being on view is rare, and small differences in the rate can matter a lot.</p>
+</section>
+<section id="a-few-artists-dominate-the-artwork-counts" class="level3">
+<h3 class="anchored" data-anchor-id="a-few-artists-dominate-the-artwork-counts">A few artists dominate the artwork counts</h3>
+<p><strong>MoMA artists with the most works on view (one-artist works acquired 2000-2025)</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Artist</th>
+<th>Gender</th>
+<th>Works on view</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sophie Calle</td>
+<td>female</td>
+<td>200</td>
+</tr>
+<tr class="even">
+<td>Marianne Wex</td>
+<td>female</td>
+<td>65</td>
+</tr>
+<tr class="odd">
+<td>Georges Hugnet</td>
+<td>male</td>
+<td>46</td>
+</tr>
+<tr class="even">
+<td>George Maciunas</td>
+<td>male</td>
+<td>22</td>
+</tr>
+<tr class="odd">
+<td>Allan Sekula</td>
+<td>male</td>
+<td>21</td>
+</tr>
+</tbody>
+</table>
+<p>The typical MoMA artist in this data has 2 works acquired since 2000, but one artist has 2,274. The table shows the same imbalance among works on view: Sophie Calle alone accounts for 200 works, all from one installation. This is exactly the situation where counting artworks misleads.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/final_report/image1.png" class="img-fluid figure-img"></p>
+<figcaption>Figure&nbsp;1: Women’s share of MoMA’s on-view acquisitions depends on what you count. One 200-work installation pushes the artwork count above half.</figcaption>
+</figure>
+</div>
+<p><em>Figure&nbsp;1: Women’s share of MoMA’s on-view acquisitions depends on what you count. One 200-work installation pushes the artwork count above half.</em></p>
+<p>By artwork, 53% of MoMA’s on-view acquisitions are by women. By artist, it is 35%. Both numbers are “true,” but only the artist count answers a question about <em>whose</em> work gets shown. From here on, every number counts artists.</p>
+</section>
+</section>
+<section id="analysis" class="level2">
+<h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
+<section id="who-is-acquired-versus-who-is-shown" class="level3">
+<h3 class="anchored" data-anchor-id="who-is-acquired-versus-who-is-shown">Who is acquired versus who is shown</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Museum</th>
+<th>Artists</th>
+<th>Women: share acquired</th>
+<th>Women: share on view</th>
+<th>On-view rate, women</th>
+<th>On-view rate, others</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MoMA</td>
+<td>4,940</td>
+<td>26.8%</td>
+<td>34.8%</td>
+<td>6.0%</td>
+<td>4.1%</td>
+<td>1.46x</td>
+</tr>
+<tr class="even">
+<td>The Met*</td>
+<td>1,188</td>
+<td>23.9%</td>
+<td>19.2%</td>
+<td>4.9%</td>
+<td>6.5%</td>
+<td>0.76x</td>
+</tr>
+</tbody>
+</table>
+<p><em>Artists with a one-artist work acquired 2000-2025. *The Met: Modern and Contemporary Art only; women’s shares are minimums, and “others” includes artists whose gender was never recorded.</em></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/final_report/image2.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2: Women’s share of artists acquired compared with their share of artists on view today.</figcaption>
+</figure>
+</div>
+<p><em>Figure 2: Women’s share of artists acquired compared with their share of artists on view today.</em></p>
+<p>At MoMA, women are 27% of the artists acquired since 2000 but 35% of those with work on view. Put another way, 6.0% of women MoMA acquired have work up, compared with 4.1% of men, so a woman’s work is about 1.5 times as likely to be on view.</p>
+<p>At The Met’s modern department, the pattern runs the other way. Women are at least 24% of artists acquired but at least 19% of those on view, and their on-view rate (4.9%) is lower than everyone else’s (6.5%). Because some of “everyone else” are probably women with a blank gender field, I would not put much weight on the exact size of this gap.</p>
+</section>
+<section id="is-momas-gap-real" class="level3">
+<h3 class="anchored" data-anchor-id="is-momas-gap-real">Is MoMA’s gap real?</h3>
+<p>Since only a few percent of artists are on view, a gap of about two percentage points could be luck. I checked it two ways. A standard two-sample test of proportions compares the two on-view rates directly. A permutation test shuffles the gender labels randomly 5,000 times and counts how often a gap this big appears by chance.</p>
+<p>The test of proportions gives p = 0.007, with a 95% confidence interval for the gap of 0.4% to 3.4%. In the permutation test, only 0.7% of random shuffles produced a gap as large as the real one. So the overall gap at MoMA is unlikely to be chance.</p>
+</section>
+<section id="why-the-gap-exists-timing" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-gap-exists-timing">Why the gap exists: timing</h3>
+<p>The next question is <em>why</em> women’s work is more visible. The key is <strong>when</strong> the work arrived. Farah’s analysis shows that women became a much larger share of MoMA’s acquisitions after 2020. And recently acquired work is far more likely to be on view, since museums often show new acquisitions soon after they arrive. If both of these are true, women would look more visible overall even if MoMA treated men and women the same within each period.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/final_report/image3.png" class="img-fluid figure-img"></p>
+<figcaption>Figure&nbsp;3: Share of MoMA artists with work on view today, by when their work was acquired and by gender.</figcaption>
+</figure>
+</div>
+<p><em>Figure&nbsp;3: Share of MoMA artists with work on view today, by when their work was acquired and by gender.</em></p>
+<p>The chart confirms it. Artists whose work arrived from 2020 to 2025 are roughly four times as likely to have work up as artists from 2000 to 2019. Women make up a much larger share of that recent, highly visible group. <strong>Within</strong> each period, the picture is mixed. Among artists acquired from 2000 to 2019, women’s work is more likely to be on view (3.5% vs.&nbsp;2.3%). But among artists acquired from 2020 to 2025, men’s work is more likely to be on view (14.8% vs.&nbsp;11.4%).</p>
+<p>This is an example of Simpson’s paradox: a pattern in the combined data can weaken or reverse inside the groups that make it up. So the honest version of my finding is this. MoMA’s galleries <strong>do</strong> show a larger share of women than its older collection would suggest, and that is mainly because MoMA has been acquiring more women recently and shows recent acquisitions. It is not evidence that MoMA gives women’s work extra wall space once it is acquired.</p>
+</section>
+<section id="where-in-the-museum" class="level3">
+<h3 class="anchored" data-anchor-id="where-in-the-museum">Where in the museum?</h3>
+<p><strong>MoMA departments with at least 50 artists (each artist assigned to the department where most of their works sit)</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 9%">
+<col style="width: 24%">
+<col style="width: 18%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Department</th>
+<th>Artists</th>
+<th>Women: share acquired</th>
+<th>Artists on view</th>
+<th>Women: share on view</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Drawings &amp; Prints</td>
+<td>2237</td>
+<td>29%</td>
+<td>105</td>
+<td>30%</td>
+</tr>
+<tr class="even">
+<td>Architecture &amp; Design</td>
+<td>1058</td>
+<td>15%</td>
+<td>33</td>
+<td>15%</td>
+</tr>
+<tr class="odd">
+<td>Photography</td>
+<td>969</td>
+<td>31%</td>
+<td>35</td>
+<td>60%</td>
+</tr>
+<tr class="even">
+<td>Media and Performance</td>
+<td>299</td>
+<td>40%</td>
+<td>10</td>
+<td>70%</td>
+</tr>
+<tr class="odd">
+<td>Painting &amp; Sculpture</td>
+<td>282</td>
+<td>34%</td>
+<td>43</td>
+<td>35%</td>
+</tr>
+<tr class="even">
+<td>Film</td>
+<td>71</td>
+<td>10%</td>
+<td>0</td>
+<td>NA</td>
+</tr>
+</tbody>
+</table>
+<p>The department breakdown shows where the overall result comes from. In Drawings &amp; Prints, the largest department, women’s share on view is close to their share acquired. The big jumps are in Photography and in Media and Performance, where women are a much larger share of the artists on view than of the artists acquired. Those departments have only a few dozen artists on view, so a handful of installations can move the percentages a lot.</p>
+</section>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li><strong>Snapshots only.</strong> “On view” describes the day each file was exported. I cannot see whether display patterns changed over time, or how long a work stays up.</li>
+<li><strong>The Met’s gender field.</strong> The Met only records “Female,” so its shares of women are minimums and its comparison group mixes men with unrecorded women.</li>
+<li><strong>Matching The Met by name.</strong> Using display names instead of ID numbers can merge two artists who share a name or split one artist whose name is written two ways.</li>
+<li><strong>One-artist works only.</strong> Collaborations and design objects with companies listed are left out, which removes a lot of Architecture &amp; Design.</li>
+<li><strong>Gender is a limited category.</strong> It reflects how museums record people, with many blanks and only a few artists recorded outside “female” and “male.”</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>My question was whether art the museums acquire actually reaches the public. At MoMA, the answer adds a useful layer to our team’s findings. Women are a clearly larger share of the artists on view (35%) than of the artists acquired since 2000 (27%), and that gap is statistically significant. But the reason is timing. MoMA has been acquiring a much higher share of women since 2020, and it puts recent acquisitions on view far more often. Within the 2020–2025 group itself, men’s work is shown slightly more often. So the change visitors see at MoMA is real, and it flows from the change in acquisitions that Farah documented, rather than from a separate effort to display women’s work.</p>
+<p>This matters for our team’s overall answer. Farah found that women’s share of the artists MoMA acquires nearly doubled after 2020. My results show that this change is not stuck in storage: it is the main reason MoMA’s galleries now show a noticeably higher share of women than its older acquisitions would. In other words, the change in buying is reaching visitors. At the same time, the reversal inside the recent group is a warning against reading too much into one headline number. If MoMA wanted its galleries to reflect its new collecting fully, the recent group is where it would need to look.</p>
+<p>At The Met’s modern department, women are no more visible than they are in acquisitions, and possibly less, though The Met’s records are too incomplete to say by how much.</p>
+<p>The most useful next step would be to save the museums’ files regularly, for example once a month, so that “on view” could be tracked over time. That would show whether recent acquisitions by women stay on view as long as those by men, which a single snapshot cannot answer.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Burns, C., &amp; Halperin, J. (2022). <em>The Burns Halperin Report 2022</em>. Artnet News and Studio Burns. <a href="https://news.artnet.com/art-world/full-data-rundown-burns-halperin-report-2227460" class="uri">https://news.artnet.com/art-world/full-data-rundown-burns-halperin-report-2227460</a></p>
+<p>The Metropolitan Museum of Art. (2026). <em>The Metropolitan Museum of Art Open Access CSV</em> [Data set]. GitHub. <a href="https://github.com/metmuseum/openaccess" class="uri">https://github.com/metmuseum/openaccess</a></p>
+<p>The Museum of Modern Art. (2026). <em>MoMA collection data</em> [Data set]. GitHub. <a href="https://github.com/MuseumofModernArt/collection" class="uri">https://github.com/MuseumofModernArt/collection</a></p>
+<p>Topaz, C. M., Klingenberg, B., Turek, D., Heggeseth, B., Harris, P. E., Blackwood, J. C., Chavoya, C. O., Nelson, S., &amp; Murphy, K. M. (2019). Diversity of artists in major U.S. museums. <em>PLOS ONE, 14</em>(3), e0212852. <a href="https://doi.org/10.1371/journal.pone.0212852" class="uri">https://doi.org/10.1371/journal.pone.0212852</a></p>
+</section>
+<section id="ai-usage-statement" class="level2">
+<h2 class="anchored" data-anchor-id="ai-usage-statement">AI Usage Statement</h2>
+<p>I used Claude (Anthropic) to write the R code for this report and to check the numbers against the museums’ raw files. I reviewed the code, as well as the results and the writing (entirely my own) before submitting.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/seanb33\.github\.io\/STA9750-2026-FALL\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
