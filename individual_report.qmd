@@ -426,5 +426,5 @@ The Museum of Modern Art. (2026). *MoMA collection data* [Data set]. GitHub. <ht
 Topaz, C. M., Klingenberg, B., Turek, D., Heggeseth, B., Harris, P. E., Blackwood, J. C., Chavoya, C. O., Nelson, S., & Murphy, K. M. (2019). Diversity of artists in major U.S. museums. *PLOS ONE, 14*(3), e0212852. <https://doi.org/10.1371/journal.pone.0212852>
 
 ::: {.callout-note collapse="true" title="AI Usage Statement"}
-I used Claude (Anthropic) to write the R code for this report, check the numbers against the museums' raw files, and draft the text from my team's final presentation and my own analysis. I reviewed the code, the results and the writing before submitting.
+I used Claude (Anthropic) to write the R code for this report and to check the numbers against the museums' raw files. I reviewed the code and results, and the writing is entirely my own.
 :::
